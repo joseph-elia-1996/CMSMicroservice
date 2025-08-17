@@ -36,3 +36,9 @@ CREATE TABLE IF NOT EXISTS cms.tbl_transactions (
         REFERENCES cms.tbl_cards(id)
         ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS cms.tbl_fraud_check (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    fraud_limit NUMERIC(15,2) NOT NULL DEFAULT 10000,
+    time_interval BIGINT NOT NULL
+);

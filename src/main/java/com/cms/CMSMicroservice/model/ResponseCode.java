@@ -5,6 +5,7 @@ public class ResponseCode {
     public static final int SUCCESS = 0;
     public static final int NOT_FOUND = -1;
     public static final int FAILURE = -2;
+    public static final int TRANSACTION_FRAUD = -3;
     
     public static final int CARD_NOT_FOUND = 1001;
     public static final int CARD_INACTIVE = 1002;
@@ -21,6 +22,8 @@ public class ResponseCode {
             return "Not Found";
         }else if (code == FAILURE) {
             return "General error";
+        }else if (code == TRANSACTION_FRAUD) {
+            return "Transaction Fraud";
         } else if (code == CARD_NOT_FOUND) {
             return "Card not found";
         } else if (code == CARD_INACTIVE) {

@@ -1,29 +1,52 @@
 # README #
 
-This README would normally document whatever steps are necessary to get your application up and running.
+# CMS Microservice
 
-### What is this repository for? ###
+## Overview
+CMS Microservice is a Spring Boot 3 application built as a WAR project. 
+It uses PostgreSQL for persistence and Hibernate for ORM.
+The microservice provides APIs for managing accounts, cards, and transactions. 
+Unit tests validate the core functionality, and Swagger is used for API documentation.
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+---
 
-### How do I get set up? ###
+## Prerequisites
+- Java 21+
+- Maven 3+
+- PostgreSQL
+- Docker (for deployment)
+- Git installed (for version control)
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+---
 
-### Contribution guidelines ###
+## Step 1: Clone the Repository
+go to git bash
+git clone https://github.com/joseph-elia-1996/CMSMicroservice.git
+cd CMSMicroservice
 
-* Writing tests
-* Code review
-* Other guidelines
 
-### Who do I talk to? ###
+## Step 2: Configure database 
+1 - create database and schema using the script in the path (cmsmicroservice\src\main\resources)
+2 - update database configuration in application.properties (same path)
 
-* Repo owner or admin
-* Other community or team contact
+## Step 3: Build the Application
+mvn clean install
+
+## Step 4: Run the Application
+mvn spring-boot:run
+
+## Step 5: Access Swagger API Documentation
+http://localhost:8080/CMSMicroservice/swagger-ui/index.html
+
+## Step 6: Run Unit Tests
+mvn test
+
+## Step 7: Dockerize the Application
+1 - use docker or docker-compose 
+2 - build image
+
+## Step 8: Commit Changes to GitHub
+1 - git status
+2 - git add .
+3 - git commit -m "Initial commit"
+4 - git push origin main

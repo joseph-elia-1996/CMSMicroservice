@@ -1,5 +1,9 @@
 package com.cms.CMSMicroservice.controller;
 
+import com.cms.CMSMicroservice.client.FraudClient;
+import com.cms.CMSMicroservice.dto.FraudCheckRequest;
+import com.cms.CMSMicroservice.dto.FraudCheckResponse;
+import com.cms.CMSMicroservice.dto.TransactionSummary;
 import com.cms.CMSMicroservice.model.Account;
 import com.cms.CMSMicroservice.model.Card;
 import com.cms.CMSMicroservice.model.ResponseBuilder;
@@ -24,7 +28,9 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Tag(name = "Transactions", description = "Operations related to transactions")
 @RestController
@@ -39,6 +45,9 @@ public class TransactionsController {
 
     @Autowired
     private CardsRepository cardsRepository;
+    
+    @Autowired
+    private FraudClient fraudClient;
 
     @Operation(
         summary = "Create a transaction",
@@ -112,6 +121,22 @@ public class TransactionsController {
                     .addHttpResponseEntityData("error", ResponseCode.getDescription(ResponseCode.INSUFFICIENT_BALANCE))
                     .returnClientResponse();
         }
+        
+        // create fraud request
+        FraudCheckRequest fraudRequest = new FraudCheckRequest();
+        fraudRequest.setCardId(card.getId());
+        fraudRequest.setTransactionAmount(transaction.getTransactionAmount());
+
+        // call fraud detection microservice via Feign
+        FraudCheckResponse fraudResponse = fraudClient.check(fraudRequest);
+
+        if (fraudResponse.isFraudulent()) {
+            return ResponseBuilder.getInstance()
+                    .setHttpStatus(HttpStatus.BAD_REQUEST)
+                    .setHttpResponseEntityResultCode(ResponseCode.TRANSACTION_FRAUD)
+                    .addHttpResponseEntityData("error", ResponseCode.getDescription(ResponseCode.TRANSACTION_FRAUD))
+                    .returnClientResponse();
+        }
 
         // update account balance
         BigDecimal newBalance = "D".equalsIgnoreCase(transaction.getTransactionType())
@@ -132,4 +157,40 @@ public class TransactionsController {
                 .addHttpResponseEntityData("transaction", savedTransaction)
                 .returnClientResponse();
     }
+    
+    
+    @Operation(
+    	    summary = "Get transactions by card within a time range",
+    	    description = "Returns a list of transaction summaries for a given card ID between the specified start and end timestamps.",
+    	    responses = {
+    	        @ApiResponse(responseCode = "200", description = "List of transactions retrieved successfully",
+    	            content = @Content(mediaType = "application/json", 
+    	            		schema = @Schema(implementation = Transaction.class))),
+    	        @ApiResponse(responseCode = "400", description = "Invalid request parameters",
+    	            content = @Content),
+    	        @ApiResponse(responseCode = "404", description = "No transactions found",
+    	            content = @Content)
+    	    }
+    	)
+    @GetMapping("/by-card")
+    public List<TransactionSummary> getTransactionsByCardBetween(
+            @RequestParam UUID cardId,
+            @RequestParam String from,
+            @RequestParam String to) {
+
+        Instant fromInstant = Instant.parse(from);
+        Instant toInstant = Instant.parse(to);
+
+        List<Transaction> transactions = transactionsRepository
+                .findByCardIdAndTransactionDateBetween(cardId, Timestamp.from(fromInstant), Timestamp.from(toInstant));
+
+        return transactions.stream()
+        		.map(tx -> new TransactionSummary(
+        			    tx.getId(),
+        			    tx.getCard().getId(),
+        			    tx.getTransactionDate().toInstant()
+        			))
+                .toList();
+    }
+
 }
