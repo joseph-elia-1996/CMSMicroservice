@@ -38,5 +38,9 @@ public class Transaction {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "card_id")
     private Card card;
+    
+    @NotNull
+    @Column(name = "response")
+    private String response;
 }
 

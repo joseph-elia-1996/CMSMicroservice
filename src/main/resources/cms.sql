@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS cms.tbl_transactions (
     transaction_type VARCHAR(255) NOT NULL,
     account_id UUID NOT NULL,
     card_id UUID NOT NULL,
+    response VARCHAR(20),
     CONSTRAINT fk_account
         FOREIGN KEY(account_id)
         REFERENCES cms.tbl_accounts(id)

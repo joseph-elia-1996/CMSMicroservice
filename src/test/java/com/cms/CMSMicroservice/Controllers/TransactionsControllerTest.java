@@ -60,7 +60,7 @@ class TransactionsControllerTest {
     }
 
     @Test
-    void testCreateTransaction_Success() {
+    void testCreateTransactionSuccess() {
         when(cardsRepository.findById(card.getId())).thenReturn(Optional.of(card));
         when(accountsRepository.findById(account.getId())).thenReturn(Optional.of(account));
         when(transactionsRepository.save(any(Transaction.class))).thenReturn(transaction);
@@ -74,7 +74,7 @@ class TransactionsControllerTest {
     }
 
     @Test
-    void testCreateTransaction_CardInactive() {
+    void testCreateTransactionCardInactive() {
         card.setStatus("INACTIVE");
         when(cardsRepository.findById(card.getId())).thenReturn(Optional.of(card));
 
@@ -84,7 +84,7 @@ class TransactionsControllerTest {
     }
 
     @Test
-    void testCreateTransaction_InsufficientBalance() {
+    void testCreateTransactionInsufficientBalance() {
         transaction.setTransactionAmount(BigDecimal.valueOf(2000));
         when(cardsRepository.findById(card.getId())).thenReturn(Optional.of(card));
         when(accountsRepository.findById(account.getId())).thenReturn(Optional.of(account));

@@ -121,7 +121,7 @@ public class TransactionsController {
                     .addHttpResponseEntityData("error", ResponseCode.getDescription(ResponseCode.INSUFFICIENT_BALANCE))
                     .returnClientResponse();
         }
-        
+
         // create fraud request
         FraudCheckRequest fraudRequest = new FraudCheckRequest();
         fraudRequest.setCardId(card.getId());
@@ -130,7 +130,15 @@ public class TransactionsController {
         // call fraud detection microservice via Feign
         FraudCheckResponse fraudResponse = fraudClient.check(fraudRequest);
 
+        // set transaction response based on fraud check
+        transaction.setTransactionDate(Timestamp.from(Instant.now()));
+        transaction.setAccount(account);
+        transaction.setCard(card);
+
         if (fraudResponse.isFraudulent()) {
+            transaction.setResponse("REJECTED");
+            transactionsRepository.save(transaction);
+
             return ResponseBuilder.getInstance()
                     .setHttpStatus(HttpStatus.BAD_REQUEST)
                     .setHttpResponseEntityResultCode(ResponseCode.TRANSACTION_FRAUD)
@@ -138,17 +146,15 @@ public class TransactionsController {
                     .returnClientResponse();
         }
 
-        // update account balance
+        // update account balance for approved transaction
         BigDecimal newBalance = "D".equalsIgnoreCase(transaction.getTransactionType())
                 ? account.getBalance().subtract(transaction.getTransactionAmount())
                 : account.getBalance().add(transaction.getTransactionAmount());
         account.setBalance(newBalance);
         accountsRepository.save(account);
 
-        // save transaction
-        transaction.setTransactionDate(Timestamp.from(Instant.now()));
-        transaction.setAccount(account);
-        transaction.setCard(card);
+        // save approved transaction
+        transaction.setResponse("APPROVED");
         Transaction savedTransaction = transactionsRepository.save(transaction);
 
         return ResponseBuilder.getInstance()
@@ -157,6 +163,7 @@ public class TransactionsController {
                 .addHttpResponseEntityData("transaction", savedTransaction)
                 .returnClientResponse();
     }
+
     
     
     @Operation(
