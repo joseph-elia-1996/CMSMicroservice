@@ -6,6 +6,7 @@
 CMS Microservice is a Spring Boot 3 application built as a WAR project. 
 It uses PostgreSQL for persistence and Hibernate for ORM.
 The microservice provides APIs for managing accounts, cards, and transactions. 
+It integrates the Fraud Detection microservice, using **Spring Cloud OpenFeign** for declarative REST clients.
 Unit tests validate the core functionality, and Swagger is used for API documentation.
 
 ---
