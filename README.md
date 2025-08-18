@@ -16,7 +16,7 @@ Unit tests validate the core functionality, and Swagger is used for API document
 - Maven 3+
 - PostgreSQL
 - Docker (for deployment)
-- Git installed (for version control)
+- Git (for version control)
 
 ---
 
